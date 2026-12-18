@@ -251,7 +251,7 @@ async function initLottie() {
 
 /* Formulaires ------------------------------------------------------------ */
 function initForms() {
-  const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
+  const endpoint = '/api/formulaire';
   document.querySelectorAll<HTMLElement>('.w-form').forEach((wrapper) => {
     const form = wrapper.querySelector('form');
     const submit = form?.querySelector<HTMLInputElement>('input[type="submit"]');
@@ -259,11 +259,6 @@ function initForms() {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       wrapper.classList.remove('is-done', 'is-failed');
-      if (!endpoint) {
-        console.error('PUBLIC_FORM_ENDPOINT non configuré : le formulaire ne peut pas être envoyé.');
-        wrapper.classList.add('is-failed');
-        return;
-      }
       const label = submit?.value;
       if (submit) {
         submit.disabled = true;
@@ -274,7 +269,7 @@ function initForms() {
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ formulaire: form.dataset.name ?? form.name, page: location.pathname, ...data }),
+          body: JSON.stringify({ ...data, formulaire: form.dataset.formulaire, page: location.pathname }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         wrapper.classList.add('is-done');

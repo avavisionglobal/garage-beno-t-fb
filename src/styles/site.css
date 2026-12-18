@@ -313,3 +313,12 @@ button.w-slider-dot {
   color: inherit;
   cursor: pointer;
 }
+
+/* Champ piège anti-robots des formulaires : hors écran, ignoré par les lecteurs d'écran. */
+.champ-piege {
+  position: absolute !important;
+  left: -10000px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+}

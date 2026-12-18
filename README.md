@@ -1,43 +1,36 @@
-# Astro Starter Kit: Minimal
+# Garage Benoit F — site web
+
+Reprise en Astro du site Webflow « FB Garage » (garagebenoit.com), pour ne plus payer l'hébergement Webflow.
+Le rendu et les adresses des pages sont identiques à l'original.
+
+## Commandes
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev       # développement local
+npm run build     # génère le site statique dans dist/
+npm run preview   # sert dist/ en local
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Organisation
 
-## 🚀 Project Structure
+- `src/pages/` : une page par adresse du site Webflow (mêmes URL, ex. `/service-reparation-copy-2` = Contact).
+- `src/components/Navbar.astro`, `Footer.astro` : menu et pied de page communs.
+- `src/layouts/Base.astro` : `<head>` (titre, description, partage, Google Analytics), structure commune.
+- `src/styles/webflow.css` : CSS d'origine exporté de Webflow, images rapatriées.
+- `src/styles/site.css` : styles globaux Webflow + états des animations refaites en CSS.
+- `src/scripts/site.ts` : remplace le JavaScript Webflow (menu mobile, menu déroulant, carrousel, animations Lottie, formulaires).
+- `public/media/` : images, vidéos, polices et animations Lottie téléchargées depuis le CDN Webflow.
+  `scripts/media-map.tsv` donne l'adresse Webflow d'origine de chaque fichier.
+- `proofs/reference/` : captures du site Webflow d'origine (18.12.2026), ordinateur et mobile.
 
-Inside of your Astro project, you'll see the following folders and files:
+## Contrôle visuel
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+`node scripts/capture.mjs <url> <dossier>` capture toutes les pages en 1440 px et 390 px.
+Comparer avec `proofs/reference/`.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## À faire avant la mise en ligne
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- Formulaires : définir `PUBLIC_FORM_ENDPOINT` (voir `.env.example`).
+- Image manquante sur `/vente-occasion` : l'image de remplacement Webflow est déjà cassée sur le site d'origine.
+- Domaine : pointer garagebenoit.com vers le nouvel hébergeur, puis résilier l'abonnement Webflow « FB Garage ».

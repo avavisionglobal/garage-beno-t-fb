@@ -9,9 +9,11 @@ interface Props {
   route: string;
   description?: string;
   ogImage?: string;
+  /** Classe ajoutée au conteneur de page (ex. « mention » sur les mentions légales). */
+  wrapperClass?: string;
 }
 
-const { title, route, description, ogImage } = Astro.props;
+const { title, route, description, ogImage, wrapperClass } = Astro.props;
 const canonical = new URL(route, Astro.site).href.replace(/\/$/, route === '/' ? '/' : '');
 const image = ogImage ? new URL(ogImage, Astro.site).href : undefined;
 const gaId = import.meta.env.PUBLIC_GA_ID ?? 'G-NRLK405SLC';
@@ -52,7 +54,7 @@ const gaId = import.meta.env.PUBLIC_GA_ID ?? 'G-NRLK405SLC';
   </head>
   <body>
     <Navbar />
-    <div class="page-wrapper">
+    <div class:list={['page-wrapper', wrapperClass]}>
       <slot />
     </div>
     <Footer />

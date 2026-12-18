@@ -22,3 +22,11 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# captures de contrôle régénérables (proofs/reference reste versionné :
+# c'est la trace du site Webflow d'origine)
+proofs/astro/
+proofs/diff/
+proofs/interactions/
+
+.vercel
