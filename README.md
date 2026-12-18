@@ -29,8 +29,39 @@ npm run preview   # sert dist/ en local
 `node scripts/capture.mjs <url> <dossier>` capture toutes les pages en 1440 px et 390 px.
 Comparer avec `proofs/reference/`.
 
-## À faire avant la mise en ligne
+## Formulaires
 
-- Formulaires : définir `PUBLIC_FORM_ENDPOINT` (voir `.env.example`).
+Les formulaires Contact (`/service-reparation-copy-2`) et Partenaires (`/partenaire`) envoient vers
+`src/pages/api/formulaire.ts`, seule route exécutée sur serveur (fonction Vercel). Elle vérifie
+l'origine, le format et les longueurs, ignore les robots (champ piège `site_web`), puis transmet
+la demande par e-mail via Resend au destinataire fixe `CONTACT_TO_EMAIL`, avec l'adresse du visiteur
+en « Répondre à ».
+
+Variables, à définir dans Vercel → projet `garage-benoit` → Settings → Environment Variables,
+**Production uniquement** (voir `.env.example`) :
+
+| Nom | Valeur | Type |
+|---|---|---|
+| `RESEND_API_KEY` | clé Resend « Sending access » limitée au domaine garagebenoit.com | Sensitive |
+| `CONTACT_TO_EMAIL` | `florian@garagefb.ch` | normal |
+| `CONTACT_FROM_EMAIL` | `Site Garage Benoit <formulaires@garagebenoit.com>` | normal |
+
+Le dépôt GitHub est **public** : aucune clé dans le code ni dans un fichier versionné.
+
+## Mise en ligne
+
+Projet Vercel `garage-benoit` (équipe Contrast Workspace), **non relié à GitHub** : la sauvegarde
+automatique sur `main` ne met rien en ligne. Déploiement uniquement sur demande :
+
+```sh
+vercel deploy --prod
+```
+
+Adresse actuelle : https://garage-benoit.vercel.app
+
+## À faire avant de brancher garagebenoit.com
+
+- Valider garagebenoit.com chez Resend (enregistrements DNS fournis par Resend), puis créer la clé et les variables ci-dessus.
+- Envoyer un formulaire d'essai et vérifier la réception chez Florian.
 - Image manquante sur `/vente-occasion` : l'image de remplacement Webflow est déjà cassée sur le site d'origine.
-- Domaine : pointer garagebenoit.com vers le nouvel hébergeur, puis résilier l'abonnement Webflow « FB Garage ».
+- Domaine : ajouter garagebenoit.com et www dans Vercel, modifier le DNS, puis résilier l'abonnement Webflow « FB Garage ».

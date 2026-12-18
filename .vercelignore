@@ -1,0 +1,5 @@
+proofs
+dist
+.vercel/output
+.astro
+node_modules

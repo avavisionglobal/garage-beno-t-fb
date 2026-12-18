@@ -1,7 +1,11 @@
 /*
- * Reçoit les formulaires du site (contact, partenaires) et les transmet par e-mail via Resend.
+ * Reçoit les formulaires du site (contact, partenaires) :
+ *   1. enregistre chaque demande dans le stockage privé Vercel Blob (copie de secours, effacée après 180 jours) ;
+ *   2. la transmet par e-mail via Resend quand Resend est configuré.
+ * Le visiteur voit « Merci » si au moins l'enregistrement OU l'envoi a réussi ; sinon le message d'erreur.
  *
  * Variables d'environnement (Vercel, Production uniquement) :
+ *   BLOB_STORE_ID      ajoutée par Vercel en connectant le stockage Blob privé au projet (authentification OIDC)
  *   RESEND_API_KEY     clé Resend limitée à l'envoi (« Sending access ») et au domaine d'expédition
  *   CONTACT_TO_EMAIL   destinataire fixe des demandes (le garage)
  *   CONTACT_FROM_EMAIL expéditeur, sur un domaine validé chez Resend, ex. « Site Garage Benoit <formulaires@domaine.ch> »
@@ -10,6 +14,7 @@
  * Les données des visiteurs ne sont pas écrites dans les journaux.
  */
 import type { APIRoute } from 'astro';
+import { put } from '@vercel/blob';
 
 export const prerender = false;
 
@@ -68,14 +73,6 @@ export const POST: APIRoute = async ({ request, url }) => {
     return json(422, { ok: false });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  if (!apiKey || !to || !from) {
-    console.error('[formulaire] configuration incomplète', { RESEND_API_KEY: !!apiKey, CONTACT_TO_EMAIL: !!to, CONTACT_FROM_EMAIL: !!from });
-    return json(500, { ok: false });
-  }
-
   const page = clean(body.page, 200);
   const text = [
     `${form.label} — garagebenoit.com`,
@@ -98,6 +95,44 @@ export const POST: APIRoute = async ({ request, url }) => {
     <p style="white-space:pre-wrap">${escapeHtml(message || '(vide)')}</p>
     <p style="color:#666">Répondez directement à cet e-mail pour écrire à la personne.</p>`;
 
+  const receivedAt = new Date().toISOString();
+  const [stored, sent] = await Promise.all([
+    storeRequest({ formulaire: formKey, recu_le: receivedAt, page, nom, email, message }),
+    sendEmail({ formKey, label: form.label, nom, email, text, html }),
+  ]);
+
+  if (stored === 'ok' || sent === 'ok') return json(200, { ok: true });
+  console.error('[formulaire] demande ni enregistrée ni envoyée', { stockage: stored, envoi: sent });
+  return json(stored === 'non-configure' && sent === 'non-configure' ? 500 : 502, { ok: false });
+};
+
+type Outcome = 'ok' | 'non-configure' | 'echec';
+
+/** Copie privée de la demande dans Vercel Blob (lisible depuis le tableau de bord Vercel → Storage). */
+async function storeRequest(data: Record<string, string>): Promise<Outcome> {
+  if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) return 'non-configure';
+  try {
+    const stamp = data.recu_le.replace(/[:.]/g, '-');
+    await put(`demandes/${stamp}-${data.formulaire}.json`, JSON.stringify(data, null, 2), {
+      access: 'private',
+      addRandomSuffix: true,
+      contentType: 'application/json',
+      ttlDays: 180,
+    });
+    return 'ok';
+  } catch (err) {
+    console.error('[formulaire] enregistrement Blob refusé', { erreur: (err as Error)?.name });
+    return 'echec';
+  }
+}
+
+/** Envoi au garage via Resend ; ignoré tant que les trois variables ne sont pas définies. */
+async function sendEmail(m: { formKey: string; label: string; nom: string; email: string; text: string; html: string }): Promise<Outcome> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const to = process.env.CONTACT_TO_EMAIL;
+  const from = process.env.CONTACT_FROM_EMAIL;
+  if (!apiKey || !to || !from) return 'non-configure';
+
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -108,19 +143,19 @@ export const POST: APIRoute = async ({ request, url }) => {
     body: JSON.stringify({
       from,
       to: [to],
-      reply_to: [email],
-      subject: `${form.label} : ${nom.slice(0, 80)}`,
-      text,
-      html,
-      tags: [{ name: 'formulaire', value: formKey }],
+      reply_to: [m.email],
+      subject: `${m.label} : ${m.nom.slice(0, 80)}`,
+      text: m.text,
+      html: m.html,
+      tags: [{ name: 'formulaire', value: m.formKey }],
     }),
   }).catch(() => null);
 
   if (!res?.ok) {
     console.error('[formulaire] envoi Resend refusé', { status: res?.status ?? 'réseau' });
-    return json(502, { ok: false });
+    return 'echec';
   }
-  return json(200, { ok: true });
-};
+  return 'ok';
+}
 
 export const ALL: APIRoute = () => json(405, { ok: false });
