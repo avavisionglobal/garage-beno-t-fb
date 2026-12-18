@@ -51,9 +51,16 @@ Variables, à définir dans Vercel → projet `garage-benoit` → Settings → E
 
 | Nom | Valeur | Type |
 |---|---|---|
-| `RESEND_API_KEY` | clé Resend « Sending access » limitée au domaine garagebenoit.com | Sensitive |
+| `RESEND_API_KEY` | clé Resend « Sending access » limitée au domaine contrast-marketing.ch (compte Resend de Contrast, offre gratuite) | Sensitive |
 | `CONTACT_TO_EMAIL` | `florian@garagefb.ch` | normal |
-| `CONTACT_FROM_EMAIL` | `Site Garage Benoit <formulaires@garagebenoit.com>` | normal |
+| `CONTACT_FROM_EMAIL` | `Site Garage Benoit <formulaires@contrast-marketing.ch>` | normal |
+
+Pourquoi contrast-marketing.ch et pas garagebenoit.com (18.12.2026) : chez Infomaniak, une zone
+fantôme `_domainkey.garagebenoit.com` (serial 2024112003, invisible dans le Manager) masque tout
+enregistrement DKIM `*._domainkey.garagebenoit.com` ajouté dans la zone principale. Pour revenir
+à un expéditeur garagebenoit.com : demander au support Infomaniak de supprimer cette sous-zone, ou
+valider le sous-domaine `notif.garagebenoit.com` chez Resend (non masqué), puis restreindre une
+nouvelle clé à ce domaine et révoquer l'actuelle.
 
 Le dépôt GitHub est **public** : aucune clé dans le code ni dans un fichier versionné.
 
@@ -70,9 +77,10 @@ Adresses : https://garage-benoit.vercel.app, https://www.garagebenoit.com (domai
 garagebenoit.com redirige en 308 vers www). DNS chez Infomaniak :
 `A @ 216.150.1.1`, `A @ 216.150.16.1`, `CNAME www 9da7177857423c9d.vercel-dns-016.com`.
 
-## À faire avant de brancher garagebenoit.com
+## Reste à faire
 
-- Valider garagebenoit.com chez Resend (enregistrements DNS fournis par Resend), puis créer la clé et les variables ci-dessus.
-- Envoyer un formulaire d'essai et vérifier la réception chez Florian.
+- Créer la clé et les variables ci-dessus, redéployer, envoyer un formulaire d'essai et vérifier la réception chez Florian.
 - Image manquante sur `/vente-occasion` : l'image de remplacement Webflow est déjà cassée sur le site d'origine.
-- Domaine : ajouter garagebenoit.com et www dans Vercel, modifier le DNS, puis résilier l'abonnement Webflow « FB Garage ».
+- Résilier l'abonnement Webflow « FB Garage » une fois le nouveau site confirmé.
+- Ménage DNS facultatif chez Infomaniak : les lignes `resend._domainkey`, `send` et `rsend` ajoutées le
+  18.12.2026 pour garagebenoit.com ne servent plus (`_dmarc` peut rester).
