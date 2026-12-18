@@ -33,9 +33,18 @@ Comparer avec `proofs/reference/`.
 
 Les formulaires Contact (`/service-reparation-copy-2`) et Partenaires (`/partenaire`) envoient vers
 `src/pages/api/formulaire.ts`, seule route exécutée sur serveur (fonction Vercel). Elle vérifie
-l'origine, le format et les longueurs, ignore les robots (champ piège `site_web`), puis transmet
-la demande par e-mail via Resend au destinataire fixe `CONTACT_TO_EMAIL`, avec l'adresse du visiteur
-en « Répondre à ».
+l'origine, le format et les longueurs, ignore les robots (champ piège `site_web`), puis :
+
+1. enregistre la demande dans le stockage **privé** Vercel Blob (`demandes/…json`, supprimée après 180 jours) ;
+2. la transmet par e-mail via Resend au destinataire fixe `CONTACT_TO_EMAIL`, avec l'adresse du visiteur
+   en « Répondre à », dès que Resend est configuré.
+
+Le visiteur voit « Merci » si l'une des deux étapes a réussi, sinon le message d'erreur.
+Lire les demandes : Vercel → Storage → stockage Blob du projet → dossier `demandes/`.
+
+Stockage : Vercel → Storage → Create → Blob, accès **Private**, connecté au projet `garage-benoit`
+en **Production seule**, sans cocher l'ajout d'un jeton de lecture-écriture (authentification OIDC,
+variable `BLOB_STORE_ID` ajoutée par Vercel).
 
 Variables, à définir dans Vercel → projet `garage-benoit` → Settings → Environment Variables,
 **Production uniquement** (voir `.env.example`) :
@@ -57,7 +66,9 @@ automatique sur `main` ne met rien en ligne. Déploiement uniquement sur demande
 vercel deploy --prod
 ```
 
-Adresse actuelle : https://garage-benoit.vercel.app
+Adresses : https://garage-benoit.vercel.app, https://www.garagebenoit.com (domaine principal ;
+garagebenoit.com redirige en 308 vers www). DNS chez Infomaniak :
+`A @ 216.150.1.1`, `A @ 216.150.16.1`, `CNAME www 9da7177857423c9d.vercel-dns-016.com`.
 
 ## À faire avant de brancher garagebenoit.com
 
