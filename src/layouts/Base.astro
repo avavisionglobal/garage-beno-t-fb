@@ -1,0 +1,63 @@
+---
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/webflow.css';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  route: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const { title, route, description, ogImage } = Astro.props;
+const canonical = new URL(route, Astro.site).href.replace(/\/$/, route === '/' ? '/' : '');
+const image = ogImage ? new URL(ogImage, Astro.site).href : undefined;
+const gaId = import.meta.env.PUBLIC_GA_ID ?? 'G-NRLK405SLC';
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    {description && <meta name="twitter:description" content={description} />}
+    {image && <meta name="twitter:image" content={image} />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline>
+      document.documentElement.classList.add('w-mod-js');
+      if ('ontouchstart' in window) document.documentElement.classList.add('w-mod-touch');
+    </script>
+    {gaId && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+        <script is:inline define:vars={{ gaId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          gtag('js', new Date());
+          gtag('config', gaId);
+        </script>
+      </>
+    )}
+  </head>
+  <body>
+    <Navbar />
+    <div class="page-wrapper">
+      <slot />
+    </div>
+    <Footer />
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>
